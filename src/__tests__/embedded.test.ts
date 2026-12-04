@@ -189,3 +189,33 @@ describe('EmbeddedTransport', () => {
     await reopened.close();
   });
 });
+
+// Security fields must never be treated as harmless unknown vector properties.
+describe('embedded authorization boundary', () => {
+  it.each(['security_scope_key', 'securityScopeKey'])('rejects %s before a batch writes anything', async (field) => {
+    const root = mkdtempSync(join(tmpdir(), 'vectoramp-embedded-auth-'));
+    const native = new FakeDataset();
+    const runtime: EmbeddedRuntime = { SableDataset: {
+      create: async () => native, open: async () => native
+    }};
+    const transport = new EmbeddedTransport(root, runtime);
+    try {
+      const ds = await transport.request<{ id: string }>('POST', '/datasets', {body:{name:'docs',dim:3}});
+      for (const scope of ['tenant-acme', '', null]) {
+        await expect(transport.request('POST', `/datasets/${ds.id}/insert`, {body:{vectors:[
+          {id:1,values:[1,0,0]}, {id:2,values:[0,1,0],[field]:scope}
+        ]}})).rejects.toThrow('RBAC and security scopes are not supported');
+        expect(native.records).toHaveLength(0);
+      }
+    } finally { await transport.close(); rmSync(root,{recursive:true,force:true}); }
+  });
+  it.each(['security_scope', 'authorization_context', 'access_mode'])('rejects %s before catalog mutation', async (field) => {
+    const root = mkdtempSync(join(tmpdir(), 'vectoramp-embedded-auth-'));
+    const transport = new EmbeddedTransport(root);
+    try {
+      await expect(transport.request('POST','/datasets',{body:{name:'scoped',dim:3,[field]:{}}})).rejects.toThrow('RBAC and security scopes are not supported');
+      const result=await transport.request<{total:number}>('GET','/datasets');
+      expect(result.total).toBe(0);
+    } finally { await transport.close(); rmSync(root,{recursive:true,force:true}); }
+  });
+});

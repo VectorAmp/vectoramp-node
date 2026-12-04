@@ -42,6 +42,14 @@ const DATASET_PATH = /^\/datasets\/([^/]+)(?:\/(search|insert|stats|optimize|ind
 const RUNTIME_PACKAGE = '@vectoramp/sable-embedded-runtime';
 
 /** Dataset/vector transport backed by the native single-node SABLE runtime. */
+const SECURITY_INPUTS = new Set(["security_scope_key", "security_scope_keys", "security_scope", "authorization_context", "access_mode", "securityScopeKey", "securityScopeKeys", "securityScope", "authorizationContext", "accessMode"]);
+
+function rejectSecurityInputs(value: unknown): void {
+  if (value && typeof value === 'object' && Object.keys(value).some(key => SECURITY_INPUTS.has(key))) {
+    throw new Error('RBAC and security scopes are not supported in embedded mode; use hosted or full self-hosted SABLE');
+  }
+}
+
 export class EmbeddedTransport implements Transport {
   private readonly root: string;
   private readonly catalogPath: string;
@@ -59,6 +67,7 @@ export class EmbeddedTransport implements Transport {
   }
 
   async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
+    rejectSecurityInputs(options.body);
     const verb = method.toUpperCase();
     if (path === '/datasets') {
       if (verb === 'POST') return this.createDataset((options.body ?? {}) as Record<string, unknown>) as Promise<T>;
@@ -134,6 +143,7 @@ export class EmbeddedTransport implements Transport {
     const body = (rawBody ?? {}) as { vectors?: Array<Record<string, unknown>> };
     const vectors = body.vectors ?? [];
     const records = vectors.map((record) => {
+      rejectSecurityInputs(record);
       const id = record.id;
       if (!(typeof id === 'bigint' || (typeof id === 'number' && Number.isSafeInteger(id) && id >= 0))) {
         throw new Error('embedded vector ids must be non-negative safe integers or bigint values');

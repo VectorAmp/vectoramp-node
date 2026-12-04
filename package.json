@@ -1,6 +1,6 @@
 {
   "name": "@vectoramp/vectoramp",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Official VectorAmp Node.js SDK",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -21,7 +21,7 @@
   ],
   "sideEffects": false,
   "optionalDependencies": {
-    "@vectoramp/sable-embedded-runtime": "0.1.5"
+    "@vectoramp/sable-embedded-runtime": "0.1.6"
   },
   "engines": {
     "node": ">=18"

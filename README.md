@@ -439,3 +439,10 @@ npm run build
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+
+### Embedded authorization boundary
+
+Embedded mode does not enforce RBAC or document/record security scopes. It rejects
+explicit security-scope or authorization inputs rather than silently ignoring them.
+Ordinary metadata filters remain supported, but are not access controls. Test
+permission-sensitive workflows against hosted or full self-hosted SABLE.

@@ -6,6 +6,18 @@ This project follows semantic versioning.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-04
+
+### Fixed
+
+- Reject explicit RBAC/security-scope inputs in embedded mode before any local mutation.
+  Embedded metadata filters remain available, but are not authorization controls.
+
+### Changed
+
+- Pin Embedded SABLE runtime 0.1.6, including snapshot accelerator preservation and
+  refreshed native compatibility coverage. The runtime remains development/test-only.
+
 ## [0.7.0] - 2026-11-26
 
 ### Added
